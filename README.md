@@ -1,0 +1,125 @@
+# 나의 대시보드 레퍼런스 (AI빌더스랩 수강생 참고용)
+
+**루틴 · 뉴스 · 날씨**를 먼저 보여 주고, 캘린더·할 일·회의 노트·매출 KPI 같은 모듈을 레고처럼 붙이는 대시보드예요.
+설치할 것 없이 HTML·CSS·JavaScript 파일만으로 돌아가고, GitHub Pages로 무료 배포돼요.
+
+- 완성 화면: https://aihubos.github.io/dashboard-reference/
+- 화면의 일정·숫자·회의 내용은 모두 **예시**예요. 내가 적은 내용은 **내 브라우저(localStorage)에만** 저장돼요.
+- 날씨·뉴스는 키(비밀번호) 없이 공개 자료를 써요. 이 저장소에는 비밀 키가 없어요. **내 저장소에도 키를 넣지 마세요.**
+
+## 들어 있는 모듈
+
+| 모듈 | 파일 | 하는 일 |
+|---|---|---|
+| 날씨 | `modules/weather.js` | 지금 기온·8시간·3일 예보·미세먼지·옷차림 한마디 (Open-Meteo). 기본 동탄 |
+| 나의 하루 루틴 | `modules/routine.js` | 평일·주말 루틴을 시간 블록으로, 체크하면 진행률. 루틴 고치기 가능 |
+| 뉴스 헤드라인 | `modules/news.js` | 종합·경제·IT 분야, 언론사 18곳, "전체 모아보기". 제목·링크만 |
+| 구글 캘린더 | `modules/calendar.js` | 삽입 주소를 붙이면 일정이 떠요(로그인 없음) + 오늘 일정 + `.ics` 파일 가져오기 |
+| 할 일 | `modules/todo.js` | 추가·체크·삭제·필터·중요 표시 |
+| 회의·미팅 노트 | `modules/meetings.js` | 회의 유형·참석자·결정 사항·후속 할 일 (사업자용) |
+| 매출·KPI | `modules/kpi.js` | 월별 매출 막대, 목표 대비 %, 전월 대비, **검산** (사업자용) |
+| 프로젝트 진행상황 | `modules/projects.js` | 마일스톤·마감일·진행률·D-day |
+| 즐겨찾기 / 메모 | `links.js` / `memo.js` | 자주 가는 사이트, 자동 저장 메모 |
+| 시계·지출 요약·집중 타이머 | `clock.js` / `expenses.js` / `pomodoro.js` | 기본은 꺼져 있어요 (`config.js`에서 켜기) |
+
+## 내 것으로 만들기 — 따라 하기 (초보자용)
+
+### 1단계. 저장소 Fork
+1. GitHub에 로그인하고, 이 저장소 오른쪽 위 **Fork** 를 눌러요.
+2. 내 계정에 `dashboard-reference` 사본이 생겨요. (이름은 바꿔도 돼요)
+
+### 2단계. GitHub Pages 켜기
+1. 내 저장소 → **Settings → Pages**
+2. **Build and deployment → Source** 를 **GitHub Actions** 로 바꿔요.
+3. **Actions** 탭에서 "I understand my workflows, go ahead and enable them"을 눌러 켜고, **사이트 배포 + 뉴스 갱신** 을 **Run workflow** 로 한 번 실행해요.
+4. 1~2분 뒤 `https://내아이디.github.io/저장소이름/` 에서 열려요.
+   - 뉴스 헤드라인은 이 Actions가 30분마다 새로 받아 와요. 처음 한 번은 직접 실행해야 뉴스가 보여요.
+
+### 3단계. `config.js` 고치기 (가장 쉬운 커스터마이즈)
+GitHub에서 `config.js` 파일을 열고 연필(✎) 버튼으로 바로 고칠 수 있어요.
+
+- 모듈 켜고 끄기: `on: true` ↔ `on: false`
+- 순서 바꾸기: 줄을 위아래로 옮기기
+- 크기: `size: 'half'`(반 칸) / `'full'`(한 줄 전체)
+- 날씨 지역: `settings: { place: 'dongtan' }` → `'seoul'`, `'suwon'`, `'busan'` …
+- 프로필 이름: `profile: { name: '내 이름', ... }`
+- 다 고쳤으면 `version: 1` 을 `2` 로 올려요 (이미 열어 본 브라우저에도 새 배치가 적용돼요).
+- 아래쪽 **Commit changes** 를 누르면 1~2분 뒤 사이트에 반영돼요.
+
+화면에서도 바꿀 수 있어요: **모듈 추가** 버튼 → 추가·빼기·순서 바꾸기 (그 브라우저에만 저장).
+설정·백업 화면에서 내 데이터를 JSON 파일로 내보내고 가져올 수 있어요.
+
+### 4단계. 내 내용으로 바꾸기
+- **루틴**: 카드의 "루틴 고치기"에서 시간·할 일·분을 내 것으로.
+- **캘린더**: 카드의 ⓘ 안내대로 구글 캘린더 '삽입 코드'를 붙여 넣기.
+  구글 캘린더 → 설정 → 가져오기·내보내기 → 내보내기로 받은 `.ics` 파일도 가져올 수 있어요.
+- **뉴스**: 분야와 언론사를 고르면 돼요. 언론사를 더하려면 `scripts/fetch_news.py`의 `FEEDS` 목록에 한 줄 추가해요.
+- **매출·KPI / 회의 노트**: 예시 숫자와 내용을 내 것으로 바꿔요. **실제 매출·고객 정보는 공개 저장소에 올리지 마세요.**
+  (브라우저에 적은 내용은 저장소에 올라가지 않아요. 파일에 직접 적으면 공개돼요.)
+
+## 새 모듈 만들기 — 3단계
+
+1. `modules/` 폴더에 새 파일을 만들어요. 예: `modules/water.js`
+
+```js
+(function () {
+  Dashboard.registerModule({
+    id: 'water',                 // 영어 소문자, 다른 모듈과 겹치지 않게
+    title: '물 마시기',           // 카드 제목
+    icon: 'check',               // 아이콘 이름 (js/core.js 의 ICONS 참고)
+    size: 'half',                // 'half' 반 칸 / 'full' 한 줄 전체
+    description: '오늘 마신 물을 컵 단위로 세요.',
+    defaults: { cups: {} },      // 처음 데이터
+    render: function (el, ctx) { // 카드 안을 그리는 함수
+      var n = ctx.data.cups[ctx.today()] || 0;
+      el.innerHTML = '<p style="font-size:32px;font-weight:800">' + n + '컵 / 8컵</p>' +
+                     '<button class="btn primary" data-plus>한 컵 마셨어요</button>';
+      el.querySelector('[data-plus]').addEventListener('click', function () {
+        ctx.data.cups[ctx.today()] = n + 1;
+        ctx.save(ctx.data);      // 저장하면 카드가 다시 그려져요
+      });
+    }
+  });
+})();
+```
+
+2. `index.html`의 모듈 목록(`<!-- 3) 모듈 목록 -->`)에 한 줄 추가: `<script src="modules/water.js"></script>`
+3. `config.js`의 `modules` 목록에 `{ id: 'water', on: true, size: 'half' },` 추가 (그리고 `version` 올리기)
+
+`ctx` 사용법: `ctx.data`(저장된 데이터) · `ctx.save(data)`(저장+다시 그리기) · `ctx.saveQuiet(data)`(저장만) · `ctx.settings`(⚙ 설정 값) ·
+`ctx.h(text)`(글자를 안전하게 넣기, **꼭 감싸세요**) · `ctx.every(ms, fn)`(주기 실행) · `ctx.today()`(오늘 `YYYY-MM-DD`) · `ctx.toast('메시지')`.
+`multiple: true` 를 넣으면 같은 모듈을 여러 개 추가할 수 있어요.
+
+### Grok Build에게 모듈 만들어 달라고 하기 — 예시 프롬프트
+```
+이 저장소는 모듈형 개인 대시보드야. README의 '새 모듈 만들기 3단계' 규칙을 지켜서
+"환율" 모듈을 하나 추가해 줘.
+- 파일: modules/exchange.js, Dashboard.registerModule 로 등록
+- 기능: 원/달러, 원/엔 환율을 카드에 보여 주고, 금액을 넣으면 원화로 바꿔 계산
+- API 키가 필요 없는 공개 API만 쓰고, 출처와 기준 시각을 카드 아래에 적어 줘
+- 글자는 꼭 ctx.h()로 감싸고, 저장은 ctx.save()만 써
+- index.html 과 config.js 에 등록하고, 다른 모듈 파일은 건드리지 마
+- 끝나면 390px(휴대폰) 화면에서도 깨지지 않는지 확인해 줘
+```
+
+## 뉴스와 날씨는 어떻게 갱신되나요?
+
+- **날씨·미세먼지**: 페이지를 열 때마다 브라우저가 [Open-Meteo](https://open-meteo.com/) 공개 API(무료·키 없음)에서 직접 받아 와요. 10분 동안은 다시 받지 않아요.
+- **뉴스**: 웹페이지는 다른 사이트의 RSS를 직접 못 읽어요(CORS). 그래서 **GitHub Actions**(`.github/workflows/pages.yml`)가
+  30분마다 언론사 공개 RSS를 받아 `data/news/*.json` 으로 만들고 사이트와 함께 올려요. **제목·링크·시간만** 쓰고 기사 본문은 저장하지 않아요.
+  제목을 누르면 언론사 사이트로 가요. (GitHub이 저장소를 60일 넘게 쓰지 않으면 자동 실행을 멈출 수 있어요. 그땐 Actions 탭에서 다시 켜세요.)
+- 일부 언론사 RSS는 주소가 바뀌거나 막힐 수 있어요. 안 보이는 언론사는 목록에서 자동으로 빠져요.
+
+## 폴더 구조
+
+```
+index.html        화면 틀 + 모듈 목록(<script>) + 검색용 제목·설명(<head>)
+config.js         ★ 내 설정: 모듈 켜기/끄기·순서·크기
+css/app.css       디자인 (사이드바·카드·모바일 하단 탭)
+js/core.js        엔진: 모듈 등록·배치·저장·내보내기
+modules/*.js      모듈 하나 = 파일 하나
+scripts/fetch_news.py   RSS → data/news/*.json (Actions가 실행)
+.github/workflows/pages.yml   배포 + 뉴스 갱신 자동화
+```
+
+레이아웃은 AI빌더스랩 대시보드 스타일(왼쪽 사이드바 + 카드 격자, 모바일은 하단 탭)을 참고했어요.
