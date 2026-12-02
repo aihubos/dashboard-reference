@@ -250,3 +250,49 @@ details.fold summary{font-size:13px;color:var(--primary-dark);font-weight:700;cu
   .weather-wrap{grid-template-columns:1fr;gap:12px}
   .hours8{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+/* ---- 상단 다음 일정 막대 (항상 보임) ---- */
+.next-bar{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 24px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:15;color:var(--ink);text-decoration:none;min-width:0}
+.next-bar:hover{background:#F7FAFF}
+.next-bar svg{width:18px;height:18px;color:var(--primary);flex:none}
+.next-bar-label{font-size:12px;font-weight:800;color:var(--primary-dark);letter-spacing:-.02em;white-space:nowrap;flex:none}
+.next-bar-when{font-size:14px;font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+.next-bar-title{font-size:15px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.next-bar-rel{margin-left:auto;font-size:13px;font-weight:700;color:var(--muted);background:var(--soft);color:var(--primary-dark);padding:3px 8px;border-radius:999px;white-space:nowrap;flex:none}
+.next-bar-empty{font-size:13px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.next-bar.is-empty .next-bar-label{color:var(--muted)}
+
+/* ---- 월간 달력 ---- */
+.cal-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.cal-nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.cal-title{font-size:18px;font-weight:800;margin-left:6px;letter-spacing:-.03em}
+.cal-h{font-size:14px;margin:16px 0 6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cal-wrap{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.cal-month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-weekday{padding:8px 4px;text-align:center;color:var(--muted);font-size:12px;font-weight:700;border-bottom:1px solid var(--line);background:#FAFBFC}
+.cal-weekday.sun{color:var(--red)}
+.cal-day{min-width:0;min-height:96px;border-right:1px solid #EEF1F5;border-bottom:1px solid #EEF1F5;padding:4px 4px 8px;cursor:pointer}
+.cal-day:nth-child(7n){border-right:0}
+.cal-day.outside{background:#F8F9FA;color:#98A2B3}
+.cal-day.today{background:#F5F9FF}
+.cal-day.selected{outline:2px solid var(--primary);outline-offset:-2px}
+.cal-day-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;padding:0 2px}
+.cal-date{font-size:12px;min-width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;font-weight:700}
+.cal-day.today .cal-date{background:var(--primary);color:#fff}
+.cal-count{font-size:10px;font-weight:800;color:var(--primary-dark)}
+.cal-event{display:flex;align-items:flex-start;gap:4px;border-radius:5px;background:var(--soft);color:var(--primary-dark);padding:2px 5px;margin:2px 0;width:100%;font-size:11px;line-height:1.4;min-width:0;border-left:3px solid var(--primary)}
+.cal-event span:last-child{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cal-event.ics{background:#F3E8FD;color:#7134A5;border-color:#A142F4}
+.cal-event-dot{display:none}
+.cal-more{font-size:11px;color:var(--muted);padding:0 4px}
+.cal-frame-month{height:520px}
+@media (max-width:767px){
+  .next-bar{top:56px;padding:8px 16px;gap:8px;min-height:44px}
+  .next-bar-when{font-size:13px}
+  .next-bar-title{font-size:13px}
+  .next-bar-rel{font-size:12px;padding:2px 7px}
+  .cal-day{min-height:64px;padding:3px 2px 6px}
+  .cal-event{font-size:10px;padding:1px 3px}
+  .cal-title{font-size:16px}
+  .cal-frame-month{height:400px}
+}

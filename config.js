@@ -11,7 +11,7 @@
  * 화면에서 직접 하는 방법도 있어요: [모듈 추가] 버튼 → 추가·빼기·순서 바꾸기 (내 브라우저에만 저장).
  */
 window.DASHBOARD_CONFIG = {
-  version: 1,
+  version: 2,
 
   // 브라우저 탭 제목 (검색 결과에 보이는 제목은 index.html 의 <title> 을 고치세요)
   title: '나의 대시보드 레퍼런스 · 루틴·뉴스·날씨 모듈형 대시보드 | AI빌더스랩',
@@ -31,7 +31,7 @@ window.DASHBOARD_CONFIG = {
     { id: 'news',      on: true,  size: 'half', settings: { category: 'general', feed: 'all', count: 8 } },  // category: general(종합) | economy(경제) | it(IT·과학)
 
     // ── 일정·업무 ──
-    { id: 'calendar',  on: true,  size: 'half' },
+    { id: 'calendar',  on: true,  size: 'full' },  // 월간 달력
     { id: 'todo',      on: true,  size: 'half' },
     { id: 'meetings',  on: true,  size: 'half' },   // 회의·미팅 노트 (사업자용)
     { id: 'kpi',       on: true,  size: 'half' },   // 매출·KPI (사업자용)

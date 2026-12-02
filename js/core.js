@@ -89,7 +89,7 @@
     s.layout = s.layout.filter(function (it) { return it && it.uid && it.type; });
     return s;
   }
-  function persist() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { toast('저장 공간이 부족해 저장하지 못했어요'); } }
+  function persist() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { toast('저장 공간이 부족해 저장하지 못했어요'); } renderNextBar(); }
 
   function moduleData(item) {
     var def = registry[item.type];
@@ -138,6 +138,63 @@
   }
   function brandHtml() { return '<a class="brand" href="#/home" aria-label="' + h(CFG.siteName || '나의 대시보드') + ' 홈"><span class="brand-mark">' + icon('grid') + '</span><span class="brand-name">' + h(CFG.siteName || '나의 대시보드') + '<small>' + h(CFG.tagline || '모듈형 레퍼런스') + '</small></span></a>'; }
 
+
+  /* ---------- 상단 '다음 일정' (캘린더 모듈의 일정 · 1분마다 갱신) ---------- */
+  function collectCalendarEvents() {
+    var t = today(), out = [];
+    if (!state) return out;
+    state.layout.forEach(function (item) {
+      if (item.type !== 'calendar') return;
+      var d = state.data[item.uid] || {};
+      (d.events || []).forEach(function (e) { out.push({ date: e.date || t, time: e.time || '', title: e.title, uid: item.uid }); });
+      (d.ics || []).forEach(function (e) { if (e.date) out.push({ date: e.date, time: e.time || '', title: e.title, uid: item.uid }); });
+    });
+    return out;
+  }
+  function eventKey(e) { return e.date + 'T' + (e.time && /^\d{2}:\d{2}$/.test(e.time) ? e.time : '23:59'); }
+  function nextEvent() {
+    var n = new Date(), cur = today() + 'T' + pad(n.getHours()) + ':' + pad(n.getMinutes());
+    return collectCalendarEvents().filter(function (e) { return eventKey(e) >= cur; })
+      .sort(function (a, b) { return eventKey(a) < eventKey(b) ? -1 : 1; })[0] || null;
+  }
+  function tomorrow() { var d = new Date(); d.setDate(d.getDate() + 1); return today(d); }
+  function whenLabel(e) {
+    var day = e.date === today() ? '오늘' : e.date === tomorrow() ? '내일' : (Number(e.date.slice(5, 7)) + '월 ' + Number(e.date.slice(8, 10)) + '일');
+    return day + ' ' + (e.time || '종일');
+  }
+  function relLabel(e) {
+    var now = new Date(), t;
+    if (e.time && /^\d{2}:\d{2}$/.test(e.time)) {
+      var p = e.time.split(':'); t = new Date(e.date + 'T00:00:00'); t.setHours(+p[0], +p[1], 0, 0);
+    } else {
+      if (e.date === today()) return '오늘 종일';
+      t = new Date(e.date + 'T00:00:00');
+    }
+    var m = Math.round((t - now) / 60000);
+    if (m < 0) return '';
+    if (m < 1) return '곧 시작';
+    if (m < 60) return m + '분 후';
+    if (m < 24 * 60) { var hr = Math.floor(m / 60), mm = m % 60; return mm ? hr + '시간 ' + mm + '분 후' : hr + '시간 후'; }
+    var days = Math.round(m / 1440);
+    return days === 1 ? '내일' : days + '일 후';
+  }
+  function firstCalendarHref() {
+    var it = state && state.layout.find(function (i) { return i.type === 'calendar' && registry[i.type]; });
+    return it ? '#/m/' + it.uid : '#/home';
+  }
+  function nextBarHtml() {
+    var ev = nextEvent();
+    if (!ev) return icon('calendar') + '<span class="next-bar-label">다음 일정</span><span class="next-bar-empty">예정된 일정이 없어요. 캘린더에 일정을 추가해 보세요.</span>';
+    return icon('calendar') + '<span class="next-bar-label">다음 일정</span><span class="next-bar-when">' + h(whenLabel(ev)) + '</span><strong class="next-bar-title">' + h(ev.title) + '</strong><span class="next-bar-rel">' + h(relLabel(ev)) + '</span>';
+  }
+  function renderNextBar() {
+    var el = document.getElementById('next-bar'); if (!el) return;
+    var ev = nextEvent();
+    el.innerHTML = nextBarHtml();
+    el.href = ev ? '#/m/' + ev.uid : firstCalendarHref();
+    el.classList.toggle('is-empty', !ev);
+  }
+
   function shellHtml() {
     var r = route(), p = state.profile;
     var first = function (type) { var it = state.layout.find(function (i) { return i.type === type; }); return it ? '#/m/' + it.uid : '#/home'; };
@@ -150,6 +207,7 @@
           '<div class="profile"><span class="avatar">' + h((p.name || '나').slice(0, 1)) + '</span><div class="profile-copy"><strong>' + h(p.name) + '</strong><small>' + h(p.role) + '</small></div></div></div>' +
       '</aside>' +
       '<div class="workspace"><header class="topbar">' + brandHtml() + '<div class="topbar-right"><button class="icon-btn" data-action="picker" aria-label="모듈 찾기·추가">' + icon('search') + '</button><button class="icon-btn" data-action="edit" aria-label="배치 편집">' + icon('edit') + '</button></div></header>' +
+        '<a class="next-bar" id="next-bar" href="#/home" aria-live="polite">' + nextBarHtml() + '</a>' +
         '<main id="main" class="main" tabindex="-1"></main></div>' +
       '<nav class="mobile-nav" aria-label="모바일 메뉴">' +
         mob.map(function (m) { return '<a href="' + m[0] + '" class="' + (m[3] ? 'active' : '') + '">' + icon(m[1]) + '<span>' + m[2] + '</span></a>'; }).join('') +
@@ -230,6 +288,7 @@
       state.layout.forEach(function (i) { if (registry[i.type]) renderCard(i); });
       bindDrag(main.querySelector('.grid.editing'), '[data-mod]', 'mod');
     }
+    renderNextBar();
   }
 
   /* ---------- 배치 바꾸기 ---------- */
@@ -345,6 +404,7 @@
     document.addEventListener('keydown', function (e) { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPicker(); } });
     window.addEventListener('hashchange', function () { var d = document.getElementById('modal'); if (d.open) d.close(); render(); window.scrollTo(0, 0); });
     render();
+    setInterval(renderNextBar, 60 * 1000);
   }
 
   window.Dashboard = { registerModule: registerModule, start: start, h: h, icon: icon, toast: toast, today: today, _state: function () { return state; } };
